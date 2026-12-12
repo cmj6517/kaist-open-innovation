@@ -249,6 +249,7 @@ button{ font-family:inherit; }
   background:var(--gold-soft); border:1px solid #F0E1BF; border-radius:12px;
   font-size:.86rem; color:#6B5726; line-height:1.7;
 }
+.notice-text{ flex:1 1 auto; min-width:0; }
 .demo-notice strong{ color:#5A4715; }
 .notice-icon{
   flex:0 0 auto; width:20px; height:20px; border-radius:50%; background:var(--gold); color:#fff;
