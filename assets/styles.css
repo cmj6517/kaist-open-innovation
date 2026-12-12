@@ -752,8 +752,11 @@ body.modal-open{ overflow:hidden; }
 }
 @media (max-width:560px){
   .wrap{ padding:0 16px; }
-  .brand-text strong{ font-size:.92rem; }
-  .brand-text span{ display:none; }
+  .brand-text{ display:none; }
+  .header-inner{ gap:8px; }
+  .chip-btn{ max-width:132px; padding:5px 10px; }
+  .chip-name{ max-width:120px; font-size:.78rem; }
+  .chip-role{ display:none; }
   .hero h1{ font-size:1.78rem; }
   .hero-lead{ font-size:.94rem; }
   .hero-cta .btn{ flex:1 1 100%; }
