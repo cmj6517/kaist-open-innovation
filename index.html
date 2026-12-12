@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KAIST Open Innovation 플랫폼 | DART 공시 × KAIST 기술 매칭</title>
+<meta name="description" content="코스피·코스닥 상장사의 DART 공시 신사업과 KAIST 특허·연구과제·기술이전 정보를 매칭해 1~100점 적합도로 점수화하고, 기업과 KAIST 연구실을 연결하는 오픈 이노베이션 플랫폼. 담당: KAIST 창업원 최명재 창업교수.">
+<meta name="theme-color" content="#004191">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+
+<a class="skip-link" href="#analyzer">본문 바로가기</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="KAIST Open Innovation 플랫폼 홈">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="34" height="34" role="img">
+          <rect x="0" y="0" width="32" height="32" rx="9" fill="#004191"/>
+          <path d="M8 22.5V11h3.6l4.4 6.9L20.4 11H24v11.5h-3.1v-6.2l-3.7 5.7h-1.4l-3.7-5.7v6.2H8Z" fill="#fff"/>
+          <circle cx="25.4" cy="9.4" r="2.4" fill="#D9A53D"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <strong>KAIST Open Innovation</strong>
+        <span>공시 × 기술 매칭 플랫폼</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="주요 메뉴">
+      <a href="#analyzer">실시간 매칭</a>
+      <a href="#board">공시·연구실 매칭</a>
+      <a href="#labs">연구실·기술</a>
+      <a href="#process">진행 절차</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="session-chip" id="sessionChip" hidden>
+        <button class="chip-btn" type="button" id="chipDashboard">
+          <span class="chip-name" id="chipName">—</span>
+          <span class="chip-role" id="chipRole">—</span>
+        </button>
+        <button class="icon-btn" type="button" id="btnLogout" aria-label="로그아웃" title="로그아웃">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+      <div class="guest-actions" id="guestActions">
+        <button class="btn btn-ghost btn-sm" type="button" data-auth-open="login">로그인</button>
+        <button class="btn btn-primary btn-sm" type="button" data-auth-open="signup">회원가입</button>
+      </div>
+      <button class="icon-btn menu-btn" type="button" id="btnMenu" aria-label="메뉴 열기" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-nav" id="mobileNav" hidden>
+    <a href="#analyzer">실시간 매칭</a>
+    <a href="#board">공시·연구실 매칭</a>
+    <a href="#labs">연구실·기술</a>
+    <a href="#process">진행 절차</a>
+    <a href="#faq">FAQ</a>
+    <div class="mobile-nav-actions">
+      <button class="btn btn-ghost btn-sm" type="button" data-auth-open="login">로그인</button>
+      <button class="btn btn-primary btn-sm" type="button" data-auth-open="signup">회원가입</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="grid-lines"></span>
+    </div>
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="dot"></span> KAIST 창업원 · OPEN INNOVATION PLATFORM</p>
+        <h1>코스피·코스닥 <em>DART 공시</em>와<br>KAIST 기술을, <em>1~100점</em>으로 잇다</h1>
+        <p class="hero-lead">
+          상장사의 신사업·신규시설투자·R&amp;D 공시를 KAIST 특허·연구과제·이전 가능 기술과 매칭해
+          <strong>유사율과 사업화 적합도</strong>를 한 번에 점수화합니다. 점수가 높은 연구실을 골라
+          Zoom 미팅, 직접 협상, Joint Venture, 기술이전까지 바로 연결하세요.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="#analyzer">
+            실시간 적합도 계산
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <button class="btn btn-outline btn-lg" type="button" data-auth-open="signup">양면 회원가입</button>
+        </div>
+
+        <div class="hero-contact">
+          <span class="contact-avatar" aria-hidden="true">최</span>
+          <div class="contact-body">
+            <p class="contact-title">담당 · KAIST 창업원 <strong>최명재 창업교수</strong></p>
+            <a class="contact-mail" href="mailto:mj1234@kaist.ac.kr">mj1234@kaist.ac.kr</a>
+          </div>
+          <span class="contact-badge">연결 신청 접수</span>
+        </div>
+      </div>
+
+      <aside class="hero-panel" aria-label="매칭 적합도 예시">
+        <div class="panel-head">
+          <span class="panel-tag">MATCH PREVIEW</span>
+          <span class="panel-live"><span class="pulse"></span> 엔진 가동</span>
+        </div>
+        <div class="preview-company">
+          <strong>삼성전자</strong>
+          <span>005930 · KOSPI</span>
+        </div>
+        <p class="preview-disclosure">「HBM4 대응 첨단 패키징 라인 신규 시설투자」</p>
+        <div class="preview-score">
+          <div class="score-ring" id="previewRing" data-score="94">
+            <span class="score-num">94</span>
+            <span class="score-unit">/100</span>
+          </div>
+          <div class="preview-score-meta">
+            <span class="grade grade-s">S · 전략적 적합</span>
+            <p>초고대역 메모리 패키징·TSV 연구실</p>
+          </div>
+        </div>
+        <ul class="preview-bars">
+          <li><span>기술 키워드 유사도</span><span class="mini-bar"><i style="width:96%"></i></span><b>96</b></li>
+          <li><span>사업화·TRL 적합도</span><span class="mini-bar"><i style="width:91%"></i></span><b>91</b></li>
+          <li><span>산업 도메인 시너지</span><span class="mini-bar"><i style="width:98%"></i></span><b>98</b></li>
+        </ul>
+        <div class="preview-tags">
+          <span>HBM</span><span>첨단패키징</span><span>TSV</span><span>인터포저</span>
+        </div>
+      </aside>
+    </div>
+
+    <div class="wrap stat-row" id="statRow">
+      <div class="stat"><b data-count="24">0</b><span>등록된 DART 신사업 공시</span></div>
+      <div class="stat"><b data-count="14">0</b><span>매칭 대상 KAIST 연구실</span></div>
+      <div class="stat"><b data-count="58">0</b><span>연계 특허 (출원·등록)</span></div>
+      <div class="stat"><b data-count="19">0</b><span>이전 가능 기술 (TRL 표기)</span></div>
+    </div>
+  </section>
+
+  <p class="demo-notice">
+    <span class="notice-icon" aria-hidden="true">i</span>
+    본 플랫폼은 <strong>실시간 DART OpenAPI·KAIST 내부 DB 연동 전 단계의 체험 버전</strong>입니다.
+    공시·특허·연구과제·기술이전 데이터는 실제 공시·기관 정보를 참고해 재구성한 <strong>예시 데이터</strong>이며,
+    입력하신 신사업 텍스트는 브라우저 안에서 실시간으로 점수화됩니다. 실제 연동 시 동일한 엔진에 실데이터가 들어갑니다.
+  </p>
+
+  <!-- ANALYZER -->
+  <section class="section" id="analyzer">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">01 · REAL-TIME MATCHING</p>
+        <h2>실시간 매칭 분석기</h2>
+        <p class="section-sub">공시를 고르거나 신사업 내용을 직접 입력하면, KAIST 연구실 후보와 1~100점 적합도를 즉시 계산합니다.</p>
+      </div>
+
+      <div class="analyzer-grid">
+        <form class="card analyzer-form" id="analyzerForm" novalidate>
+          <div class="field">
+            <label for="anCompany">기업 공시 선택</label>
+            <div class="select-wrap">
+              <select id="anCompany">
+                <option value="">직접 입력 (아래에 신사업 내용 작성)</option>
+              </select>
+              <svg class="select-caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <p class="hint" id="anCompanyHint">코스피·코스닥 상장사 DART 신사업 공시 예시에서 선택하거나, 직접 입력하세요.</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="anType">공시 유형</label>
+              <div class="select-wrap">
+                <select id="anType">
+                  <option value="facility">신규 시설투자</option>
+                  <option value="purpose" selected>사업목적 추가</option>
+                  <option value="rnd">연구·기술 개발</option>
+                  <option value="equity">타법인 출자·제휴</option>
+                </select>
+                <svg class="select-caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+            <div class="field">
+              <label for="anStage">기업 측 준비 단계</label>
+              <div class="select-wrap">
+                <select id="anStage">
+                  <option value="mass">양산·상용화 단계</option>
+                  <option value="pilot" selected>파일럿·PoC 단계</option>
+                  <option value="explore">사업성 검토 단계</option>
+                </select>
+                <svg class="select-caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="anText">신사업 · 공시 내용</label>
+            <textarea id="anText" rows="5" placeholder="예) HBM4 대응 2.5D 첨단 패키징 라인 신규 투자. TSV·하이브리드 본딩 공정 내재화와 AI 가속기용 인터포저 사업 진출."></textarea>
+            <p class="hint">공시 제목과 사업 내용을 그대로 붙여 넣어도 됩니다.</p>
+          </div>
+
+          <div class="field">
+            <label for="anKeywords">핵심 키워드 <span class="opt">(선택 · 쉼표로 구분)</span></label>
+            <input id="anKeywords" type="text" placeholder="예) HBM, 첨단패키징, TSV, 인터포저">
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary btn-lg" type="submit" id="btnAnalyze">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.3-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              적합도 계산
+            </button>
+            <button class="btn btn-ghost" type="button" id="btnAnalyzeReset">초기화</button>
+          </div>
+          <p class="form-error" id="anError" hidden></p>
+        </form>
+
+        <div class="card result-card" id="resultCard">
+          <div class="result-empty" id="resultEmpty">
+            <div class="empty-graphic" aria-hidden="true">
+              <span class="empty-ring"></span>
+              <span class="empty-ring r2"></span>
+              <span class="empty-core">OI</span>
+            </div>
+            <h3>적합도 계산을 기다리고 있습니다</h3>
+            <p>왼쪽에서 공시를 선택하거나 신사업 내용을 입력하고 <strong>적합도 계산</strong>을 눌러 주세요.
+              기술 키워드 유사도 · 사업화/TRL 적합도 · 산업 도메인 시너지를 합산해 1~100점으로 산출합니다.</p>
+          </div>
+
+          <div class="result-body" id="resultBody" hidden>
+            <div class="result-top">
+              <div class="gauge" id="gauge" data-score="0">
+                <svg viewBox="0 0 160 160" aria-hidden="true">
+                  <circle class="gauge-track" cx="80" cy="80" r="66"></circle>
+                  <circle class="gauge-fill" id="gaugeFill" cx="80" cy="80" r="66"></circle>
+                </svg>
+                <div class="gauge-center">
+                  <b id="gaugeScore">0</b>
+                  <span>적합도 / 100</span>
+                </div>
+              </div>
+              <div class="result-meta">
+                <span class="grade" id="resultGrade">—</span>
+                <h3 id="resultLabName">—</h3>
+                <p class="result-lab-meta" id="resultLabMeta">—</p>
+                <div class="metric-mini">
+                  <div><span>유사율</span><b id="mSim">0%</b></div>
+                  <div><span>TRL</span><b id="mTrl">—</b></div>
+                  <div><span>특허</span><b id="mPat">0건</b></div>
+                  <div><span>과제</span><b id="mProj">0건</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="subscores">
+              <div class="subscore">
+                <div class="subscore-head"><span>기술 키워드 유사도</span><b id="sKw">0</b></div>
+                <span class="mini-bar lg"><i id="bKw" style="width:0%"></i></span>
+              </div>
+              <div class="subscore">
+                <div class="subscore-head"><span>사업화 · TRL 적합도</span><b id="sTrl">0</b></div>
+                <span class="mini-bar lg"><i id="bTrl" style="width:0%"></i></span>
+              </div>
+              <div class="subscore">
+                <div class="subscore-head"><span>산업 도메인 시너지</span><b id="sDom">0</b></div>
+                <span class="mini-bar lg"><i id="bDom" style="width:0%"></i></span>
+              </div>
+              <div class="subscore">
+                <div class="subscore-head"><span>기술 근거 (특허·과제·이전기술)</span><b id="sEv">0</b></div>
+                <span class="mini-bar lg"><i id="bEv" style="width:0%"></i></span>
+              </div>
+            </div>
+
+            <div class="matched-tags">
+              <p class="block-label">매칭된 핵심 키워드</p>
+              <div class="tag-list" id="tagList"></div>
+            </div>
+
+            <div class="reason-box">
+              <p class="block-label">추천 이유 요약</p>
+              <p id="reasonText">—</p>
+            </div>
+
+            <div class="evidence-list" id="evidenceList"></div>
+
+            <div class="runners">
+              <p class="block-label">다음 후보 연구실</p>
+              <div class="runner-list" id="runnerList"></div>
+            </div>
+
+            <div class="result-actions">
+              <button class="btn btn-primary" type="button" id="btnConnectFromResult">이 연구실과 연결 신청</button>
+              <button class="btn btn-outline" type="button" id="btnViewLab">연구실 상세 보기</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section class="section section-alt" id="board">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">02 · DISCLOSURE TO LAB</p>
+        <h2>공시 · 연구실 매칭 보드</h2>
+        <p class="section-sub">코스피·코스닥 상장사의 신사업 공시를 고르면, 적합도 순으로 KAIST 연구실 후보가 정렬됩니다.</p>
+      </div>
+
+      <div class="board-filters">
+        <div class="filter-group" id="marketFilters" role="group" aria-label="시장 구분 필터">
+          <button class="chip is-active" type="button" data-market="all">전체</button>
+          <button class="chip" type="button" data-market="KOSPI">코스피</button>
+          <button class="chip" type="button" data-market="KOSDAQ">코스닥</button>
+        </div>
+        <div class="filter-group" id="sectorFilters" role="group" aria-label="산업 분야 필터">
+          <button class="chip is-active" type="button" data-sector="all">전 산업</button>
+        </div>
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.3-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" id="boardSearch" placeholder="기업명·키워드 검색">
+        </label>
+      </div>
+
+      <div class="board-grid">
+        <div class="card board-list" id="boardList" aria-live="polite"></div>
+        <div class="card board-detail" id="boardDetail"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LABS -->
+  <section class="section" id="labs">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">03 · KAIST LABS &amp; TECH</p>
+        <h2>KAIST 연구실 · 이전 가능 기술 카탈로그</h2>
+        <p class="section-sub">연구실별 보유 특허, 수행 과제, TRL 단계가 표기된 이전 가능 기술을 확인하세요.</p>
+      </div>
+
+      <div class="lab-toolbar">
+        <div class="filter-group" id="labSectorFilters" role="group" aria-label="연구 분야 필터">
+          <button class="chip is-active" type="button" data-sector="all">전체</button>
+        </div>
+        <label class="search-field">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4.3-4.3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input type="search" id="labSearch" placeholder="연구실·연구책임자·기술 키워드">
+        </label>
+      </div>
+
+      <div class="lab-grid" id="labGrid" aria-live="polite"></div>
+      <p class="empty-note" id="labEmpty" hidden>조건에 맞는 연구실이 없습니다. 검색어나 분야 필터를 바꿔 보세요.</p>
+    </div>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section class="section section-dash" id="dashboard" hidden>
+    <div class="wrap">
+      <div class="dash-head">
+        <div>
+          <p class="section-eyebrow" id="dashEyebrow">MY DASHBOARD</p>
+          <h2 id="dashTitle">대시보드</h2>
+          <p class="section-sub" id="dashSub">—</p>
+        </div>
+        <div class="dash-head-actions">
+          <button class="btn btn-outline btn-sm" type="button" id="dashGoAnalyzer">실시간 매칭 분석</button>
+          <button class="btn btn-ghost btn-sm" type="button" id="dashClose">닫기</button>
+        </div>
+      </div>
+      <div id="dashContent"></div>
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section section-alt" id="process">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">04 · PROCESS</p>
+        <h2>공시 확인에서 계약 협의까지 4단계</h2>
+        <p class="section-sub">매칭 점수 확인 → 연구실 검토 → 담당자 연결 신청 → 협력 형태별 후속 협의 순으로 진행됩니다.</p>
+      </div>
+      <ol class="process-grid">
+        <li class="card process-step">
+          <span class="step-no">01</span>
+          <h3>공시 · 기술 매칭</h3>
+          <p>DART 신사업 공시를 선택하거나 직접 입력하면 KAIST 특허·연구과제·이전기술과의 적합도를 1~100점으로 산출합니다.</p>
+        </li>
+        <li class="card process-step">
+          <span class="step-no">02</span>
+          <h3>연구실 후보 검토</h3>
+          <p>상위 연구실의 기술 키워드, TRL 단계, 보유 특허·수행 과제를 카드에서 바로 확인하고 비교합니다.</p>
+        </li>
+        <li class="card process-step">
+          <span class="step-no">03</span>
+          <h3>담당자 연결 신청</h3>
+          <p>희망 협력 형태(Zoom 미팅·직접 협상·Joint Venture·기술이전)와 일정을 적어 보내면 창업원 담당자에게 접수됩니다.</p>
+        </li>
+        <li class="card process-step">
+          <span class="step-no">04</span>
+          <h3>협력 형태별 협의</h3>
+          <p>Zoom 미팅 또는 대면 협상, 공동연구·라이선싱, 합작법인 설립까지 담당 교수가 후속 절차를 조율합니다.</p>
+        </li>
+      </ol>
+
+      <div class="collab-grid">
+        <article class="collab-card"><span class="collab-icon">ZM</span><h4>Zoom 미팅</h4><p>1차 기술 소개·질의응답을 30~45분 온라인으로 진행합니다.</p></article>
+        <article class="collab-card"><span class="collab-icon">FT</span><h4>직접 협상 (대면 미팅)</h4><p>KAIST 창업원 또는 기업 방문으로 조건·범위를 직접 협의합니다.</p></article>
+        <article class="collab-card"><span class="collab-icon">JV</span><h4>Joint Venture</h4><p>공동 출자·합작법인 설립을 통한 사업화 구조를 설계합니다.</p></article>
+        <article class="collab-card"><span class="collab-icon">TL</span><h4>기술이전</h4><p>특허·노하우 라이선싱, 실시권 및 정액·경상 기술료 협의를 지원합니다.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGNUP -->
+  <section class="section" id="join">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">05 · TWO-SIDED SIGN UP</p>
+        <h2>기업 담당자 · KAIST 연구자, 양쪽에서 시작하세요</h2>
+        <p class="section-sub">가입 유형에 따라 필요한 정보와 대시보드가 달라집니다. 데모 계정으로 로그인 없이 바로 체험할 수도 있습니다.</p>
+      </div>
+      <div class="join-grid">
+        <article class="card join-card">
+          <span class="join-badge">기업 담당자 Side</span>
+          <h3>우리 회사 공시에 맞는 KAIST 기술을 찾습니다</h3>
+          <ul>
+            <li>회사명 · 시장 구분(코스피/코스닥/비상장) · 종목코드</li>
+            <li>담당자명 · 부서/직책 · 이메일</li>
+            <li>관심 신사업 · 공시 키워드 등록</li>
+            <li>전용 대시보드에서 추천 연구실과 신청 이력 관리</li>
+          </ul>
+          <div class="join-actions">
+            <button class="btn btn-primary" type="button" data-auth-open="signup" data-auth-side="company">기업 담당자로 가입</button>
+            <button class="btn btn-ghost" type="button" data-demo-login="company">체험 로그인</button>
+          </div>
+        </article>
+        <article class="card join-card join-card-alt">
+          <span class="join-badge badge-gold">KAIST 연구자 Side</span>
+          <h3>우리 연구실 기술을 필요로 하는 기업을 만납니다</h3>
+          <ul>
+            <li>연구실명(Lab) · 학과/전공 · 연구책임자명 · 이메일</li>
+            <li>보유 특허 · 수행 연구과제 · 기술이전 가능 분야 등록</li>
+            <li>가입 즉시 매칭 후보 목록에 연구실 반영</li>
+            <li>내 연구실과 적합도가 높은 최신 공시 확인</li>
+          </ul>
+          <div class="join-actions">
+            <button class="btn btn-primary" type="button" data-auth-open="signup" data-auth-side="researcher">KAIST 연구자로 가입</button>
+            <button class="btn btn-ghost" type="button" data-demo-login="researcher">체험 로그인</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="contact-banner">
+        <div>
+          <p class="banner-label">연결 · 협력 문의 담당</p>
+          <p class="banner-title">KAIST 창업원 최명재 창업교수</p>
+          <a class="banner-mail" href="mailto:mj1234@kaist.ac.kr?subject=%5BKAIST%20Open%20Innovation%5D%20%ED%98%91%EB%A0%A5%20%EB%AC%B8%EC%9D%98">mj1234@kaist.ac.kr</a>
+        </div>
+        <div class="banner-actions">
+          <button class="btn btn-white" type="button" id="btnBannerConnect">연결 희망 신청서 작성</button>
+          <a class="btn btn-outline-light" href="mailto:mj1234@kaist.ac.kr">메일 보내기</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section-alt" id="faq">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="section-eyebrow">06 · FAQ</p>
+        <h2>자주 묻는 질문</h2>
+      </div>
+      <div class="faq-list" id="faqList">
+        <details class="faq-item">
+          <summary>적합도 점수는 어떻게 계산되나요?</summary>
+          <p>기술 키워드 유사도(45%), 사업화·TRL 적합도(18%), 산업 도메인 시너지(25%), 기술 근거(특허·과제·이전기술, 12%)를 합산해 1~100점으로 산출합니다. 키워드는 동의어 사전(예: HBM ↔ 고대역폭메모리, 전고체 ↔ 고체전해질)을 거쳐 비교하므로 표현이 달라도 유사 기술로 인식됩니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>지금 보이는 공시·특허 데이터는 실제 데이터인가요?</summary>
+          <p>현재는 실제 DART 공시와 KAIST 기술 정보를 참고해 재구성한 예시 데이터입니다. DART OpenAPI 키와 KAIST 내부 DB 연동을 붙이면 같은 화면·같은 엔진에서 실데이터로 동작합니다. 화면 상단에 체험 버전임을 명시해 두었습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>회원가입 정보는 어디에 저장되나요?</summary>
+          <p>체험 버전에서는 입력하신 가입 정보·신청 이력이 브라우저의 localStorage에만 저장되며 외부 서버로 전송되지 않습니다. 같은 브라우저에서 다시 방문하면 이력이 유지됩니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>연결 신청은 실제로 어디로 접수되나요?</summary>
+          <p>신청서를 제출하면 접수 확인서가 발급되고, 작성 내용이 채워진 메일이 담당자 <a href="mailto:mj1234@kaist.ac.kr">mj1234@kaist.ac.kr</a>(KAIST 창업원 최명재 창업교수) 앞으로 열립니다. 메일 앱에서 발송 버튼만 누르면 접수됩니다. 내용 복사 버튼으로 메신저·문서로도 바로 전달할 수 있습니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>KAIST 연구자로 가입하면 매칭에 바로 반영되나요?</summary>
+          <p>네. 연구실명·학과·연구책임자·보유 특허·이전 가능 기술을 등록하면, 그 즉시 매칭 후보 목록과 실시간 분석기 계산 대상에 포함됩니다.</p>
+        </details>
+        <details class="faq-item">
+          <summary>협력 형태는 복수로 선택할 수 있나요?</summary>
+          <p>가능합니다. Zoom 미팅, 직접 협상(대면), Joint Venture, 기술이전 중 하나 이상을 선택할 수 있고, 희망 일정과 요청 내용을 함께 적어 주시면 담당자가 조율합니다.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="9" fill="#004191"/><path d="M8 22.5V11h3.6l4.4 6.9L20.4 11H24v11.5h-3.1v-6.2l-3.7 5.7h-1.4l-3.7-5.7v6.2H8Z" fill="#fff"/><circle cx="25.4" cy="9.4" r="2.4" fill="#D9A53D"/></svg>
+      </span>
+      <div>
+        <p class="footer-title">KAIST Open Innovation 플랫폼</p>
+        <p class="footer-desc">DART 공시 × KAIST 특허·연구과제·기술이전 매칭 · 1~100점 적합도 점수화</p>
+      </div>
+    </div>
+    <div class="footer-contact">
+      <p>담당 · <strong>KAIST 창업원 최명재 창업교수</strong></p>
+      <a href="mailto:mj1234@kaist.ac.kr">mj1234@kaist.ac.kr</a>
+    </div>
+    <div class="footer-links">
+      <a href="#analyzer">실시간 매칭</a>
+      <a href="#board">매칭 보드</a>
+      <a href="#labs">연구실·기술</a>
+      <a href="#join">회원가입</a>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>© 2026 KAIST 창업원 Open Innovation 플랫폼 · 체험 버전(예시 데이터). 실제 DART OpenAPI·KAIST 내부 DB 연동 전 단계입니다.</p>
+    <p>개인정보처리방침 · 이용약관은 정식 오픈 시 게시됩니다.</p>
+  </div>
+</footer>
+
+<!-- AUTH MODAL -->
+<div class="modal" id="authModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel modal-panel-lg" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <button class="modal-close" type="button" data-close aria-label="닫기">×</button>
+    <div class="auth-head">
+      <h2 id="authTitle">로그인 · 회원가입</h2>
+      <p>기업 담당자와 KAIST 연구자, 각자의 화면으로 시작합니다.</p>
+    </div>
+
+    <div class="segmented" id="authSide" role="tablist" aria-label="가입 유형">
+      <button class="seg is-active" type="button" data-side="company" role="tab" aria-selected="true">기업 담당자</button>
+      <button class="seg" type="button" data-side="researcher" role="tab" aria-selected="false">KAIST 연구자</button>
+    </div>
+
+    <div class="auth-body">
+      <div class="auth-form-col">
+        <div class="mode-tabs">
+          <button class="mode-tab is-active" type="button" data-mode="login">로그인</button>
+          <button class="mode-tab" type="button" data-mode="signup">회원가입</button>
+        </div>
+
+        <!-- LOGIN -->
+        <form id="loginForm" class="stack-form" novalidate>
+          <div class="field">
+            <label for="loginEmail">이메일</label>
+            <input id="loginEmail" type="email" autocomplete="username" placeholder="name@company.com">
+          </div>
+          <div class="field">
+            <label for="loginPw">비밀번호</label>
+            <input id="loginPw" type="password" autocomplete="current-password" placeholder="4자 이상">
+          </div>
+          <p class="form-error" id="loginError" hidden></p>
+          <button class="btn btn-primary btn-block" type="submit">로그인</button>
+          <div class="demo-block">
+            <p class="demo-label">데모 계정으로 바로 체험</p>
+            <div class="demo-buttons">
+              <button class="btn btn-outline btn-sm" type="button" data-demo-login="company">기업 담당자 체험</button>
+              <button class="btn btn-outline btn-sm" type="button" data-demo-login="researcher">KAIST 연구자 체험</button>
+            </div>
+            <p class="demo-cred" id="demoCred">기업 · demo@company.kr / 1234 · 연구자 · demo@kaist.ac.kr / 1234</p>
+          </div>
+        </form>
+
+        <!-- SIGNUP -->
+        <form id="signupForm" class="stack-form" hidden novalidate>
+          <!-- company -->
+          <div data-side-panel="company">
+            <div class="field-row">
+              <div class="field">
+                <label for="suCoName">회사명 <span class="req">*</span></label>
+                <input id="suCoName" type="text" placeholder="예) 한빛머티리얼즈">
+              </div>
+              <div class="field">
+                <label for="suCoMarket">시장 구분 <span class="req">*</span></label>
+                <div class="select-wrap">
+                  <select id="suCoMarket">
+                    <option value="KOSPI">코스피</option>
+                    <option value="KOSDAQ" selected>코스닥</option>
+                    <option value="비상장">비상장</option>
+                  </select>
+                  <svg class="select-caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="suCoTicker">종목코드</label>
+                <input id="suCoTicker" type="text" inputmode="numeric" placeholder="예) 123456 (비상장은 비워두세요)">
+              </div>
+              <div class="field">
+                <label for="suCoPerson">담당자명 <span class="req">*</span></label>
+                <input id="suCoPerson" type="text" placeholder="예) 김지훈">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="suCoDept">부서 / 직책</label>
+                <input id="suCoDept" type="text" placeholder="예) 신사업전략팀 / 팀장">
+              </div>
+              <div class="field">
+                <label for="suCoEmail">이메일 <span class="req">*</span></label>
+                <input id="suCoEmail" type="email" autocomplete="username" placeholder="name@company.com">
+              </div>
+            </div>
+            <div class="field">
+              <label for="suCoKw">관심 신사업 · 공시 키워드</label>
+              <input id="suCoKw" type="text" placeholder="예) 전고체 배터리, 실리콘 음극재 (쉼표 구분)">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="suCoPw">비밀번호 <span class="req">*</span></label>
+                <input id="suCoPw" type="password" autocomplete="new-password" placeholder="4자 이상">
+              </div>
+              <div class="field">
+                <label for="suCoPw2">비밀번호 확인 <span class="req">*</span></label>
+                <input id="suCoPw2" type="password" autocomplete="new-password" placeholder="다시 입력">
+              </div>
+            </div>
+          </div>
+
+          <!-- researcher -->
+          <div data-side-panel="researcher" hidden>
+            <div class="field-row">
+              <div class="field">
+                <label for="suLabName">연구실명 (Lab) <span class="req">*</span></label>
+                <input id="suLabName" type="text" placeholder="예) 차세대 에너지소재 연구실">
+              </div>
+              <div class="field">
+                <label for="suLabDept">학과 / 전공 <span class="req">*</span></label>
+                <input id="suLabDept" type="text" placeholder="예) 신소재공학과">
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="suLabPi">연구책임자명 <span class="req">*</span></label>
+                <input id="suLabPi" type="text" placeholder="예) 김도현">
+              </div>
+              <div class="field">
+                <label for="suLabEmail">이메일 <span class="req">*</span></label>
+                <input id="suLabEmail" type="email" autocomplete="username" placeholder="name@kaist.ac.kr">
+              </div>
+            </div>
+            <div class="field">
+              <label for="suLabKw">보유 특허 · 기술이전 가능 분야</label>
+              <input id="suLabKw" type="text" placeholder="예) 황화물 고체전해질, 전고체 배터리 계면 (쉼표 구분)">
+            </div>
+            <div class="field">
+              <label for="suLabPat">대표 특허 출원·등록번호</label>
+              <input id="suLabPat" type="text" placeholder="예) 10-2023-0123456 (출원), 10-2456789 (등록)">
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="suLabTrl">대표 기술 TRL</label>
+                <div class="select-wrap">
+                  <select id="suLabTrl">
+                    <option value="3">TRL 3 · 실험실 검증</option>
+                    <option value="4">TRL 4 · 실험실 환경 시작품</option>
+                    <option value="5" selected>TRL 5 · 유사 환경 검증</option>
+                    <option value="6">TRL 6 · 시제품 검증</option>
+                    <option value="7">TRL 7 · 실증·파일럿</option>
+                  </select>
+                  <svg class="select-caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </div>
+              </div>
+              <div class="field">
+                <label for="suLabPw">비밀번호 <span class="req">*</span></label>
+                <input id="suLabPw" type="password" autocomplete="new-password" placeholder="4자 이상">
+              </div>
+            </div>
+          </div>
+
+          <p class="form-error" id="signupError" hidden></p>
+          <button class="btn btn-primary btn-block" type="submit" id="signupSubmit">가입하고 대시보드 열기</button>
+          <p class="hint">가입 정보는 이 브라우저(localStorage)에만 저장됩니다. 데모 체험용입니다.</p>
+        </form>
+      </div>
+
+      <aside class="auth-side">
+        <p class="auth-side-label">이 플랫폼에서 할 수 있는 일</p>
+        <ul class="auth-side-list">
+          <li><b>1~100점 적합도</b><span>공시 신사업과 KAIST 기술의 유사율·사업화 적합도를 동시에 확인</span></li>
+          <li><b>연구실 자동 반영</b><span>가입한 연구실·기술이 매칭 후보에 즉시 추가</span></li>
+          <li><b>담당자 직접 연결</b><span>최명재 창업교수에게 협력 형태·일정을 담아 신청</span></li>
+        </ul>
+        <div class="auth-side-contact">
+          <p>연결 담당</p>
+          <strong>KAIST 창업원 최명재 창업교수</strong>
+          <a href="mailto:mj1234@kaist.ac.kr">mj1234@kaist.ac.kr</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- LAB MODAL -->
+<div class="modal" id="labModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="labModalTitle">
+    <button class="modal-close" type="button" data-close aria-label="닫기">×</button>
+    <div id="labModalBody"></div>
+  </div>
+</div>
+
+<!-- CONNECT MODAL -->
+<div class="modal" id="connectModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="connectTitle">
+    <button class="modal-close" type="button" data-close aria-label="닫기">×</button>
+    <div class="connect-head">
+      <p class="section-eyebrow">CONNECT REQUEST</p>
+      <h2 id="connectTitle">연결 희망 신청</h2>
+      <p class="connect-sub">접수처 · KAIST 창업원 최명재 창업교수 (<a href="mailto:mj1234@kaist.ac.kr">mj1234@kaist.ac.kr</a>)</p>
+    </div>
+    <div class="connect-target" id="connectTarget"></div>
+
+    <form id="connectForm" class="stack-form" novalidate>
+      <fieldset class="field">
+        <legend>희망 협력 형태 <span class="req">*</span> <span class="opt">(복수 선택 가능)</span></legend>
+        <div class="collab-options">
+          <label class="opt-card"><input type="checkbox" name="collab" value="Zoom 미팅"><span class="opt-box"><b>Zoom 미팅</b><i>온라인 기술 소개·질의응답</i></span></label>
+          <label class="opt-card"><input type="checkbox" name="collab" value="직접 협상 (대면 미팅)"><span class="opt-box"><b>직접 협상</b><i>대면 미팅으로 조건 협의</i></span></label>
+          <label class="opt-card"><input type="checkbox" name="collab" value="Joint Venture (합작법인)"><span class="opt-box"><b>Joint Venture</b><i>합작법인 설립 검토</i></span></label>
+          <label class="opt-card"><input type="checkbox" name="collab" value="기술이전 (라이선싱)"><span class="opt-box"><b>기술이전</b><i>특허·노하우 라이선싱</i></span></label>
+        </div>
+      </fieldset>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="cnName">신청자명 <span class="req">*</span></label>
+          <input id="cnName" type="text" placeholder="예) 김지훈">
+        </div>
+        <div class="field">
+          <label for="cnEmail">회신 이메일 <span class="req">*</span></label>
+          <input id="cnEmail" type="email" placeholder="name@company.com">
+        </div>
+      </div>
+      <div class="field">
+        <label for="cnOrg">소속 / 직책</label>
+        <input id="cnOrg" type="text" placeholder="예) 한빛머티리얼즈 신사업전략팀 팀장">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="cnDate">희망 일정</label>
+          <input id="cnDate" type="date">
+        </div>
+        <div class="field">
+          <label for="cnSlot">희망 시간대</label>
+          <div class="select-wrap">
+            <select id="cnSlot">
+              <option value="오전 (09:00~12:00)">오전 (09:00~12:00)</option>
+              <option value="오후 (13:00~18:00)" selected>오후 (13:00~18:00)</option>
+              <option value="저녁 (18:00 이후)">저녁 (18:00 이후)</option>
+              <option value="일정 조율 필요">일정 조율 필요</option>
+            </select>
+            <svg class="select-caret" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="cnMemo">요청 내용</label>
+        <textarea id="cnMemo" rows="4" placeholder="예) HBM 패키징용 인터포저 소재 기술의 라이선싱 범위와 파일럿 공정 협업 가능성을 논의하고 싶습니다."></textarea>
+      </div>
+      <p class="form-error" id="connectError" hidden></p>
+
+      <div class="connect-actions">
+        <button class="btn btn-primary btn-lg" type="submit">신청 접수</button>
+        <button class="btn btn-ghost" type="button" data-close>취소</button>
+      </div>
+      <p class="hint">접수 시 신청 내용이 저장되고 접수 확인서가 발급됩니다. 이어서 담당자 앞 메일 발송 버튼을 누르면 메일 앱에 내용이 자동 완성됩니다.</p>
+    </form>
+  </div>
+</div>
+
+<!-- RECEIPT MODAL -->
+<div class="modal" id="receiptModal" hidden>
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <button class="modal-close" type="button" data-close aria-label="닫기">×</button>
+    <div class="receipt-done" aria-hidden="true">
+      <svg viewBox="0 0 48 48" width="52" height="52"><circle cx="24" cy="24" r="22" fill="#E8F3EC"/><path d="M14 25l7 7 13-15" fill="none" stroke="#16794B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h2 id="receiptTitle" class="receipt-title">연결 신청이 접수되었습니다</h2>
+    <p class="receipt-sub">아래 접수 내용을 담당자 <strong>KAIST 창업원 최명재 창업교수</strong> 앞으로 보내 주세요.</p>
+    <div class="receipt-id">접수번호 <b id="receiptNo">—</b></div>
+    <div class="receipt-body" id="receiptBody"></div>
+    <div class="receipt-actions">
+      <a class="btn btn-primary" id="btnMailto" href="mailto:mj1234@kaist.ac.kr">메일로 담당자에게 보내기</a>
+      <button class="btn btn-outline" type="button" id="btnCopyReceipt">신청 내용 복사</button>
+    </div>
+    <div class="receipt-note">
+      <p><strong>접수처</strong> KAIST 창업원 최명재 창업교수 · <a href="mailto:mj1234@kaist.ac.kr">mj1234@kaist.ac.kr</a></p>
+      <p>메일 앱이 열리지 않으면 위 주소로 신청 내용을 복사해 보내 주세요. 접수 이력은 대시보드 &gt; 신청 이력에서 다시 확인할 수 있습니다.</p>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
