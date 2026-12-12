@@ -1273,6 +1273,8 @@ function animateStats() {
       requestAnimationFrame(tick);
     };
     tick();
+    // rAF가 멈추는 환경(백그라운드 탭·미리보기)에서도 최종값 보장
+    setTimeout(() => { el.textContent = target; }, 900);
   });
 }
 
