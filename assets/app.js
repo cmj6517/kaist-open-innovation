@@ -2,7 +2,7 @@
    KAIST Open Innovation 플랫폼 — 애플리케이션 로직
    1) 적합도 스코어링 엔진 (1~100)
    2) 실시간 매칭 분석기 · 공시-연구실 매칭 보드 · 연구실 카탈로그
-   3) 양면 회원가입/로그인 (기업 담당자 · KAIST 연구자) + 원클릭 체험
+   3) Open Innovation Members 가입/로그인 (기업 담당자 · KAIST 연구자 역할 선택) + 원클릭 체험
    4) 연결 신청 (Zoom / 직접 협상 / JV / 기술이전) → 접수 확인서 + FormSubmit 자동 메일 전송 + Gmail·mailto·복사 보조 수단
    ============================================================ */
 
@@ -352,7 +352,7 @@ function setAuthMode(mode) {
   $$(".mode-tab").forEach(b => b.classList.toggle("is-active", b.dataset.mode === mode));
   $("#loginForm").hidden = mode !== "login";
   $("#signupForm").hidden = mode !== "signup";
-  $("#authTitle").textContent = mode === "login" ? "로그인" : "회원가입";
+  $("#authTitle").textContent = mode === "login" ? "Open Innovation Members · 로그인" : "Open Innovation Members · 가입";
 }
 
 function openAuth(mode, side) {
@@ -508,7 +508,7 @@ function requestRows(list) {
       <td>${escapeHtml(r.targetName)}<br><span class="td-sub">${escapeHtml(r.targetMeta || "")}</span></td>
       <td>${r.collabs.map(c => `<span class="tag tag-collab">${escapeHtml(c)}</span>`).join(" ")}</td>
       <td>${escapeHtml(r.wantDate || "일정 조율")}${r.slot ? `<br><span class="td-sub">${escapeHtml(r.slot)}</span>` : ""}</td>
-      <td><span class="status-pill">${escapeHtml(r.mailStatus === "sent" ? "접수 · 메일 전송" : r.mailStatus === "error" ? "접수 · 메일 미전송" : (r.status || "접수 완료"))}</span></td>
+      <td><span class="status-pill">${escapeHtml(r.mailStatus === "sent" ? "접수 · 메일 전송" : r.mailStatus === "activation" ? "접수 · 활성화 대기" : r.mailStatus === "error" ? "접수 · 메일 미전송" : (r.status || "접수 완료"))}</span></td>
     </tr>`;
   }).join("");
 }
@@ -1119,6 +1119,25 @@ function compactRequestMessage(r, memoLimit) {
   ].filter(Boolean).join("\n");
 }
 
+/* mailto용 초간결 본문 (본문을 잘라 붙이지 않고 항목 단위로 줄임) */
+function buildShortMessage(r) {
+  const line = (label, value) => (value ? `${label}: ${value}` : null);
+  const memo = (r.memo || "").trim();
+  const base = [
+    "[KAIST Open Innovation] 연결 희망 신청",
+    line("접수번호", r.no),
+    line("대상", r.targetName),
+    line("신청자", [r.name, r.org].filter(Boolean).join(" · ")),
+    line("회신", [r.email, r.phone].filter(Boolean).join(" / ")),
+    line("협력", r.collabs.join(", ")),
+    line("일정", `${r.wantDate || "일정 조율"}${r.slot ? " " + r.slot : ""}`)
+  ].filter(Boolean).join("\n");
+  const withMemo = memo ? `${base}\n요청: ${memo.length > 80 ? memo.slice(0, 80) + "…" : memo}` : base;
+  const footer = "\n\n(전체 내용은 사이트 접수 확인서의 ‘신청 내용 전체 복사’로 보내 주세요)";
+  // encoded 길이 기준으로 메모가 들어가면 포함, 넘으면 메모 없이 전송
+  return encodeURIComponent(withMemo).length <= 1600 ? withMemo : base + footer;
+}
+
 /* 인코딩 기준 길이를 넘지 않게 줄임 (모바일 mailto·URL 한도 대비) */
 function fitEncoded(text, maxEncoded) {
   if (encodeURIComponent(text).length <= maxEncoded) return text;
@@ -1131,13 +1150,13 @@ function fitEncoded(text, maxEncoded) {
 }
 
 function buildMailLinks(r) {
-  const subject = `[KAIST Open Innovation] 연결 희망 신청 · ${r.targetName} · ${r.name}`;
-  const mailtoBody = fitEncoded(compactRequestMessage(r, 120), 1100);
+  const subject = `[KAIST Open Innovation] 연결 신청 ${r.no}`;
+  const mailtoBody = buildShortMessage(r);
   const gmailBody = fitEncoded(compactRequestMessage(r, 400), 3000);
   return {
     subject,
     mailtoHref: `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailtoBody)}`,
-    gmailHref: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(gmailBody)}`
+    gmailHref: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT.email)}&su=${encodeURIComponent(`[KAIST Open Innovation] 연결 희망 신청 · ${r.targetName} · ${r.name}`)}&body=${encodeURIComponent(gmailBody)}`
   };
 }
 
@@ -1201,8 +1220,14 @@ async function sendReceiptMail(req) {
     clearTimeout(timer);
     let data = null;
     try { data = await res.json(); } catch (e) { data = null; }
+    const message = data && data.message ? String(data.message) : "";
     const ok = res.ok && data && (data.success === true || data.success === "true");
-    if (!ok) throw new Error((data && data.message) || `HTTP ${res.status}`);
+    if (!ok) {
+      const needsActivation = /activat/i.test(message);
+      const err = new Error(message || `HTTP ${res.status}`);
+      err.needsActivation = needsActivation;
+      throw err;
+    }
     req.mailStatus = "sent";
     req.mailSentAt = new Date().toISOString();
     save(STORE.requests, state.requests);
@@ -1214,6 +1239,14 @@ async function sendReceiptMail(req) {
     req.mailStatus = "error";
     req.mailError = String(err && err.message || err);
     save(STORE.requests, state.requests);
+    if (err && err.needsActivation) {
+      req.mailStatus = "activation";
+      save(STORE.requests, state.requests);
+      setSendStatus("warn", `${CONTACT.email} 메일함에서 활성화가 필요합니다`,
+        "자동 전송 첫 1회라 담당자 메일함(mj1234@kaist.ac.kr)으로 FormSubmit 활성화 메일을 보냈습니다. 메일 안의 ‘Activate Form’을 한 번 누르면 이후 신청부터 자동 전송됩니다. 지금 이 신청은 아래 Gmail 웹 버튼으로 보내 주세요.",
+        { retry: false });
+      return;
+    }
     setSendStatus("error", "자동 전송이 완료되지 않았습니다",
       "신청은 정상 접수되었지만 자동 전송이 네트워크·메일 서비스 문제로 막혔습니다. 아래 Gmail 웹 버튼이나 메일 앱 버튼으로 보내 주세요.",
       { retry: true });

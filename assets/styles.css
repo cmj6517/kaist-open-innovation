@@ -688,6 +688,11 @@ body.modal-open{ overflow:hidden; }
 .send-status[data-state="warn"] .ss-dot{ background:var(--gold); box-shadow:0 0 0 3px rgba(194,147,52,.16); }
 .send-status[data-state="error"] .ss-body b,
 .send-status[data-state="warn"] .ss-body b{ color:#7A5410; }
+/* 자동 전송이 안 된 경우 Gmail 버튼을 눈에 띄게 */
+.send-status[data-state="error"] ~ .receipt-actions #btnGmail,
+.send-status[data-state="warn"] ~ .receipt-actions #btnGmail{
+  box-shadow:0 0 0 3px rgba(10,77,162,.16);
+}
 .receipt-body{ background:#FAFCFF; border:1px solid var(--line); border-radius:12px; padding:16px; }
 .rb-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px 18px; }
 .rb-grid > div{ min-width:0; }
