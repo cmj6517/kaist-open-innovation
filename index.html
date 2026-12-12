@@ -492,7 +492,7 @@
         </details>
         <details class="faq-item">
           <summary>연결 신청은 실제로 어디로 접수되나요?</summary>
-          <p>신청서를 제출하면 접수 확인서가 발급되고, 작성 내용이 채워진 메일이 담당자 <a href="mailto:mj1234@kaist.ac.kr">mj1234@kaist.ac.kr</a>(KAIST 창업원 최명재 창업교수) 앞으로 열립니다. 메일 앱에서 발송 버튼만 누르면 접수됩니다. 내용 복사 버튼으로 메신저·문서로도 바로 전달할 수 있습니다.</p>
+          <p>신청서를 제출하면 접수 확인서가 발급되고, 같은 내용이 담당자 <a href="mailto:mj1234@kaist.ac.kr">mj1234@kaist.ac.kr</a>(KAIST 창업원 최명재 창업교수) 앞으로 사이트에서 바로 전송됩니다. 확인서에 전송 상태가 표시되며, 자동 전송이 되지 않는 환경에서는 Gmail 웹·메일 앱 버튼이나 ‘신청 내용 전체 복사’로 보낼 수 있습니다. 자동 전송은 담당자 메일함에서 첫 1회 활성화를 거친 뒤 계속 동작합니다.</p>
         </details>
         <details class="faq-item">
           <summary>KAIST 연구자로 가입하면 매칭에 바로 반영되나요?</summary>
@@ -753,9 +753,15 @@
           <input id="cnEmail" type="email" placeholder="name@company.com">
         </div>
       </div>
-      <div class="field">
-        <label for="cnOrg">소속 / 직책</label>
-        <input id="cnOrg" type="text" placeholder="예) 한빛머티리얼즈 신사업전략팀 팀장">
+      <div class="field-row">
+        <div class="field">
+          <label for="cnOrg">소속 / 직책</label>
+          <input id="cnOrg" type="text" placeholder="예) 한빛머티리얼즈 신사업전략팀 팀장">
+        </div>
+        <div class="field">
+          <label for="cnPhone">연락처 <span class="opt">(선택)</span></label>
+          <input id="cnPhone" type="tel" autocomplete="tel" placeholder="예) 010-1234-5678">
+        </div>
       </div>
       <div class="field-row">
         <div class="field">
@@ -785,7 +791,7 @@
         <button class="btn btn-primary btn-lg" type="submit">신청 접수</button>
         <button class="btn btn-ghost" type="button" data-close>취소</button>
       </div>
-      <p class="hint">접수 시 신청 내용이 저장되고 접수 확인서가 발급됩니다. 이어서 담당자 앞 메일 발송 버튼을 누르면 메일 앱에 내용이 자동 완성됩니다.</p>
+      <p class="hint">접수하면 신청 내용이 담당자 메일(mj1234@kaist.ac.kr)로 자동 전송되고 접수 확인서가 발급됩니다. 자동 전송이 되지 않는 환경에서는 확인서의 Gmail·메일 앱 버튼으로 같은 내용을 그대로 보낼 수 있습니다.</p>
     </form>
   </div>
 </div>
@@ -799,16 +805,28 @@
       <svg viewBox="0 0 48 48" width="52" height="52"><circle cx="24" cy="24" r="22" fill="#E8F3EC"/><path d="M14 25l7 7 13-15" fill="none" stroke="#16794B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <h2 id="receiptTitle" class="receipt-title">연결 신청이 접수되었습니다</h2>
-    <p class="receipt-sub">아래 접수 내용을 담당자 <strong>KAIST 창업원 최명재 창업교수</strong> 앞으로 보내 주세요.</p>
+    <p class="receipt-sub">신청 내용을 담당자 <strong>KAIST 창업원 최명재 창업교수</strong> 앞으로 자동 전송합니다.</p>
     <div class="receipt-id">접수번호 <b id="receiptNo">—</b></div>
+
+    <div class="send-status" id="sendStatus" data-state="sending" role="status" aria-live="polite">
+      <span class="ss-dot" aria-hidden="true"></span>
+      <div class="ss-body">
+        <b id="sendStatusTitle">담당자 메일로 전송 중…</b>
+        <p id="sendStatusMsg">신청 내역을 mj1234@kaist.ac.kr로 보내고 있습니다.</p>
+      </div>
+      <button class="ss-retry" type="button" id="btnResend" hidden>다시 전송</button>
+    </div>
+
     <div class="receipt-body" id="receiptBody"></div>
     <div class="receipt-actions">
-      <a class="btn btn-primary" id="btnMailto" href="mailto:mj1234@kaist.ac.kr">메일로 담당자에게 보내기</a>
-      <button class="btn btn-outline" type="button" id="btnCopyReceipt">신청 내용 복사</button>
+      <a class="btn btn-primary" id="btnGmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=mj1234%40kaist.ac.kr" target="_blank" rel="noopener">Gmail 웹으로 보내기</a>
+      <a class="btn btn-outline" id="btnMailto" href="mailto:mj1234@kaist.ac.kr">메일 앱으로 열기</a>
+      <button class="btn btn-ghost" type="button" id="btnCopyReceipt">신청 내용 전체 복사</button>
     </div>
     <div class="receipt-note">
       <p><strong>접수처</strong> KAIST 창업원 최명재 창업교수 · <a href="mailto:mj1234@kaist.ac.kr">mj1234@kaist.ac.kr</a></p>
-      <p>메일 앱이 열리지 않으면 위 주소로 신청 내용을 복사해 보내 주세요. 접수 이력은 대시보드 &gt; 신청 이력에서 다시 확인할 수 있습니다.</p>
+      <p>자동 전송이 열리기 전(담당자 메일함의 첫 1회 활성화 전)이거나 네트워크가 막힌 환경에서는 <strong>Gmail 웹</strong> 또는 <strong>메일 앱</strong> 버튼으로 같은 내용을 그대로 보낼 수 있습니다. 메일 앱이 열리지 않으면 ‘신청 내용 전체 복사’로 메일·메신저에 붙여 넣어 주세요.</p>
+      <p>접수 이력은 대시보드 &gt; 신청 이력에서 다시 확인할 수 있습니다.</p>
     </div>
   </div>
 </div>

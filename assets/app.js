@@ -3,7 +3,7 @@
    1) 적합도 스코어링 엔진 (1~100)
    2) 실시간 매칭 분석기 · 공시-연구실 매칭 보드 · 연구실 카탈로그
    3) 양면 회원가입/로그인 (기업 담당자 · KAIST 연구자) + 원클릭 체험
-   4) 연결 신청 (Zoom / 직접 협상 / JV / 기술이전) → 접수 확인서 + mailto
+   4) 연결 신청 (Zoom / 직접 협상 / JV / 기술이전) → 접수 확인서 + FormSubmit 자동 메일 전송 + Gmail·mailto·복사 보조 수단
    ============================================================ */
 
 window.__koiErrors = [];
@@ -508,7 +508,7 @@ function requestRows(list) {
       <td>${escapeHtml(r.targetName)}<br><span class="td-sub">${escapeHtml(r.targetMeta || "")}</span></td>
       <td>${r.collabs.map(c => `<span class="tag tag-collab">${escapeHtml(c)}</span>`).join(" ")}</td>
       <td>${escapeHtml(r.wantDate || "일정 조율")}${r.slot ? `<br><span class="td-sub">${escapeHtml(r.slot)}</span>` : ""}</td>
-      <td><span class="status-pill">${escapeHtml(r.status || "접수 완료")}</span></td>
+      <td><span class="status-pill">${escapeHtml(r.mailStatus === "sent" ? "접수 · 메일 전송" : r.mailStatus === "error" ? "접수 · 메일 미전송" : (r.status || "접수 완료"))}</span></td>
     </tr>`;
   }).join("");
 }
@@ -1086,6 +1086,150 @@ function buildRequestMessage(r) {
   return lines.filter(Boolean).join("\n");
 }
 
+/* ---------------- 메일 전송 (FormSubmit AJAX + 보조 수단) ---------------- */
+const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT.email}`;
+
+function sideLabelFor(target) {
+  if (state.session && state.session.role === "researcher") return "KAIST 연구자";
+  if (target && target.type === "company") return "KAIST 연구자";
+  return "기업 담당자";
+}
+
+/* mailto·Gmail 링크용 간결 본문 (URL 길이 제한 대비) */
+function compactRequestMessage(r, memoLimit) {
+  const memo = (r.memo || "").trim();
+  const shortMemo = memo
+    ? (memo.length > memoLimit ? memo.slice(0, memoLimit) + "…" : memo)
+    : "(작성하지 않음)";
+  return [
+    "[KAIST Open Innovation 플랫폼 · 연결 희망 신청]",
+    `■ 접수번호: ${r.no}`,
+    `■ 신청 구분: ${r.side || "기업 담당자"}`,
+    `■ 연결 대상: ${r.targetName}${r.targetMeta ? " (" + r.targetMeta + ")" : ""}`,
+    r.score ? `■ 매칭 적합도: ${r.score}점` : null,
+    `■ 신청자: ${r.name}${r.org ? " · " + r.org : ""}`,
+    `■ 회신 이메일: ${r.email}${r.phone ? " / 연락처: " + r.phone : ""}`,
+    `■ 희망 협력 형태: ${r.collabs.join(", ")}`,
+    `■ 희망 일정: ${r.wantDate || "일정 조율"}${r.slot ? " · " + r.slot : ""}`,
+    "",
+    "■ 요청 내용",
+    shortMemo,
+    "",
+    `— 담당: ${CONTACT.label} (${CONTACT.email})`
+  ].filter(Boolean).join("\n");
+}
+
+/* 인코딩 기준 길이를 넘지 않게 줄임 (모바일 mailto·URL 한도 대비) */
+function fitEncoded(text, maxEncoded) {
+  if (encodeURIComponent(text).length <= maxEncoded) return text;
+  const note = "\n\n…(전체 내용은 접수 확인서의 ‘신청 내용 전체 복사’로 보내 주세요)";
+  let cut = text;
+  while (cut.length > 0 && encodeURIComponent(cut + note).length > maxEncoded) {
+    cut = cut.slice(0, Math.max(0, cut.length - 30));
+  }
+  return cut + note;
+}
+
+function buildMailLinks(r) {
+  const subject = `[KAIST Open Innovation] 연결 희망 신청 · ${r.targetName} · ${r.name}`;
+  const mailtoBody = fitEncoded(compactRequestMessage(r, 120), 1100);
+  const gmailBody = fitEncoded(compactRequestMessage(r, 400), 3000);
+  return {
+    subject,
+    mailtoHref: `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(mailtoBody)}`,
+    gmailHref: `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT.email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(gmailBody)}`
+  };
+}
+
+/* FormSubmit로 보낼 접수 내역 */
+function buildMailPayload(r) {
+  const payload = {
+    _subject: `[KAIST Open Innovation] 연결 희망 신청 · ${r.targetName} · ${r.name}`,
+    _template: "table",
+    _captcha: "false",
+    email: r.email,
+    "접수번호": r.no,
+    "접수일시": r.createdAtLabel,
+    "신청 구분": r.side || "기업 담당자",
+    "기관·연구실명": r.targetName,
+    "연결 대상 정보": r.targetMeta || "—",
+    "매칭 점수": r.score ? `${r.score}점 / 100` : "산출 없음",
+    "관련 공시": r.sourceDisclosure || "—",
+    "신청자": r.name,
+    "소속·직책": r.org || "—",
+    "회신 이메일": r.email,
+    "연락처": r.phone || "—",
+    "희망 협력 형태": r.collabs.join(", "),
+    "희망 일정": `${r.wantDate || "일정 조율"}${r.slot ? " · " + r.slot : ""}`,
+    "상세 내용": r.memo || "(작성하지 않음)",
+    "접수 페이지": "https://kaist-open-innovation.vercel.app"
+  };
+  return payload;
+}
+
+function setSendStatus(stateName, title, msg, opts) {
+  const box = $("#sendStatus");
+  if (!box) return;
+  box.dataset.state = stateName;
+  $("#sendStatusTitle").textContent = title;
+  $("#sendStatusMsg").textContent = msg;
+  $("#btnResend").hidden = !(opts && opts.retry);
+}
+
+let sendingReceipt = null;
+async function sendReceiptMail(req) {
+  req.mailStatus = "sending";
+  save(STORE.requests, state.requests);
+  if (!navigator.onLine) {
+    req.mailStatus = "error";
+    save(STORE.requests, state.requests);
+    setSendStatus("warn", "오프라인 상태입니다",
+      "인터넷 연결이 끊겨 자동 전송을 건너뛰었습니다. 연결된 뒤 ‘다시 전송’을 누르거나 아래 Gmail 웹 버튼으로 보내 주세요.",
+      { retry: true });
+    return;
+  }
+  setSendStatus("sending", "담당자 메일로 전송 중…", `${CONTACT.email}로 신청 내역을 보내고 있습니다.`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 15000);
+  try {
+    const res = await fetch(FORMSUBMIT_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(buildMailPayload(req)),
+      signal: controller.signal
+    });
+    clearTimeout(timer);
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    const ok = res.ok && data && (data.success === true || data.success === "true");
+    if (!ok) throw new Error((data && data.message) || `HTTP ${res.status}`);
+    req.mailStatus = "sent";
+    req.mailSentAt = new Date().toISOString();
+    save(STORE.requests, state.requests);
+    setSendStatus("ok", `${CONTACT.email}로 전송 요청 완료`,
+      "FormSubmit을 통한 자동 전송이 접수되었습니다. 첫 전송이라면 담당자 메일함으로 온 FormSubmit 활성화 메일에서 ‘Activate Form’을 한 번 눌러 주세요. 활성화 전이거나 메일을 못 받으셨다면 아래 Gmail 웹 버튼으로도 같은 내용을 보내실 수 있습니다.");
+    toast("신청 내역이 담당자 메일로 전송되었습니다.");
+  } catch (err) {
+    clearTimeout(timer);
+    req.mailStatus = "error";
+    req.mailError = String(err && err.message || err);
+    save(STORE.requests, state.requests);
+    setSendStatus("error", "자동 전송이 완료되지 않았습니다",
+      "신청은 정상 접수되었지만 자동 전송이 네트워크·메일 서비스 문제로 막혔습니다. 아래 Gmail 웹 버튼이나 메일 앱 버튼으로 보내 주세요.",
+      { retry: true });
+  } finally {
+    sendingReceipt = null;
+    if (!$("#dashboard").hidden) renderDashboard();
+  }
+}
+
+$("#btnResend").addEventListener("click", () => {
+  const req = state.lastReceipt;
+  if (!req || sendingReceipt) return;
+  sendingReceipt = req;
+  sendReceiptMail(req);
+});
+
 /* 날짜 입력 자동 하이픈 (20261218 → 2026-12-18) */
 $("#cnDate").addEventListener("input", (e) => {
   const d = e.target.value.replace(/[^0-9]/g, "").slice(0, 8);
@@ -1106,6 +1250,7 @@ $("#connectForm").addEventListener("submit", (e) => {
   const wantDate = $("#cnDate").value;
   const slot = $("#cnSlot").value;
   const memo = $("#cnMemo").value.trim();
+  const phone = $("#cnPhone").value.trim();
 
   if (!collabs.length) return showError(err, "희망 협력 형태를 한 가지 이상 선택해 주세요.");
   if (!name) return showError(err, "신청자명을 입력해 주세요.");
@@ -1125,7 +1270,8 @@ $("#connectForm").addEventListener("submit", (e) => {
     targetMeta: state.connectTarget.meta || "",
     score: state.connectTarget.score || null,
     sourceDisclosure: state.connectTarget.disclosure || null,
-    name, email, org, collabs, wantDate, slot, memo,
+    name, email, org, collabs, wantDate, slot, memo, phone,
+    side: sideLabelFor(state.connectTarget),
     status: "접수 완료", to: CONTACT.email
   };
   state.requests.unshift(req);
@@ -1137,21 +1283,27 @@ $("#connectForm").addEventListener("submit", (e) => {
   openModal("receiptModal");
   if (!$("#dashboard").hidden) renderDashboard();
   $("#connectForm").reset();
+  sendingReceipt = req;
+  sendReceiptMail(req);
 });
 
 function renderReceipt(req) {
   const body = buildRequestMessage(req);
-  const subject = `[KAIST Open Innovation] 연결 희망 신청 · ${req.targetName} · ${req.name}`;
-  $("#btnMailto").href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  const links = buildMailLinks(req);
+  $("#btnMailto").href = links.mailtoHref;
+  $("#btnGmail").href = links.gmailHref;
   $("#receiptNo").textContent = req.no;
+  setSendStatus("sending", "담당자 메일로 전송 중…", `${CONTACT.email}로 신청 내역을 보내고 있습니다.`, { retry: false });
   $("#receiptBody").innerHTML = `
     <div class="rb-grid">
       <div><dt>연결 대상</dt><dd>${escapeHtml(req.targetName)}</dd></div>
       <div><dt>접수처</dt><dd>${escapeHtml(CONTACT.label)}</dd></div>
-      <div><dt>신청자</dt><dd>${escapeHtml(req.name)}${req.org ? " · " + escapeHtml(req.org) : ""}</dd></div>
+      <div><dt>신청 구분</dt><dd>${escapeHtml(req.side || "기업 담당자")}</dd></div>
       <div><dt>회신 이메일</dt><dd>${escapeHtml(req.email)}</dd></div>
-      <div><dt>협력 형태</dt><dd>${req.collabs.map(c => `<span class="tag tag-collab">${escapeHtml(c)}</span>`).join(" ") || "—"}</dd></div>
-      <div><dt>희망 일정</dt><dd>${escapeHtml(req.wantDate || "일정 조율")}${req.slot ? " · " + escapeHtml(req.slot) : ""}</dd></div>
+      <div><dt>신청자</dt><dd>${escapeHtml(req.name)}${req.org ? " · " + escapeHtml(req.org) : ""}</dd></div>
+      <div><dt>연락처</dt><dd>${escapeHtml(req.phone || "—")}</dd></div>
+      <div class="full"><dt>협력 형태</dt><dd>${req.collabs.map(c => `<span class="tag tag-collab">${escapeHtml(c)}</span>`).join(" ") || "—"}</dd></div>
+      <div class="full"><dt>희망 일정</dt><dd>${escapeHtml(req.wantDate || "일정 조율")}${req.slot ? " · " + escapeHtml(req.slot) : ""}</dd></div>
       <div class="full"><dt>요청 내용</dt><dd>${escapeHtml(req.memo || "(없음)").replace(/\n/g, "<br>")}</dd></div>
       <div class="full"><dt>발송 본문</dt><dd><pre class="mail-preview">${escapeHtml(body)}</pre></dd></div>
     </div>`;
