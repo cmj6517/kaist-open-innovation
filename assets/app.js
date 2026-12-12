@@ -1086,6 +1086,15 @@ function buildRequestMessage(r) {
   return lines.filter(Boolean).join("\n");
 }
 
+/* 날짜 입력 자동 하이픈 (20261218 → 2026-12-18) */
+$("#cnDate").addEventListener("input", (e) => {
+  const d = e.target.value.replace(/[^0-9]/g, "").slice(0, 8);
+  let out = d;
+  if (d.length > 4) out = d.slice(0, 4) + "-" + d.slice(4);
+  if (d.length > 6) out = d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6);
+  e.target.value = out;
+});
+
 $("#connectForm").addEventListener("submit", (e) => {
   e.preventDefault();
   const err = $("#connectError");
@@ -1101,6 +1110,7 @@ $("#connectForm").addEventListener("submit", (e) => {
   if (!collabs.length) return showError(err, "희망 협력 형태를 한 가지 이상 선택해 주세요.");
   if (!name) return showError(err, "신청자명을 입력해 주세요.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showError(err, "회신 이메일을 정확히 입력해 주세요.");
+  if (wantDate && !/^\d{4}-\d{2}-\d{2}$/.test(wantDate)) return showError(err, "희망 일정은 YYYY-MM-DD 형식으로 입력해 주세요. (예: 2026-12-18)");
   if (!state.connectTarget) return showError(err, "연결 대상이 선택되지 않았습니다. 매칭 결과에서 다시 시도해 주세요.");
 
   const now = new Date();
