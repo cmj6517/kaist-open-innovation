@@ -508,7 +508,7 @@ function requestRows(list) {
       <td>${escapeHtml(r.targetName)}<br><span class="td-sub">${escapeHtml(r.targetMeta || "")}</span></td>
       <td>${r.collabs.map(c => `<span class="tag tag-collab">${escapeHtml(c)}</span>`).join(" ")}</td>
       <td>${escapeHtml(r.wantDate || "일정 조율")}${r.slot ? `<br><span class="td-sub">${escapeHtml(r.slot)}</span>` : ""}</td>
-      <td><span class="status-pill">${escapeHtml(r.mailStatus === "sent" ? "접수 · 메일 전송" : r.mailStatus === "activation" ? "접수 · 활성화 대기" : r.mailStatus === "error" ? "접수 · 메일 미전송" : (r.status || "접수 완료"))}</span></td>
+      <td><span class="status-pill">${escapeHtml(r.mailStatus === "sent" ? "접수 · 메일 전송" : r.mailStatus === "activation" ? "접수 · 활성화 대기" : r.mailStatus === "pending" ? "접수 · 전송 확인 지연" : r.mailStatus === "error" ? "접수 · 메일 미전송" : (r.status || "접수 완료"))}</span></td>
     </tr>`;
   }).join("");
 }
@@ -1238,7 +1238,6 @@ async function sendReceiptMail(req) {
     toast("신청 내역이 담당자 메일로 전송되었습니다.");
   } catch (err) {
     clearTimeout(timer);
-    req.mailStatus = "error";
     req.mailError = String(err && err.message || err);
     save(STORE.requests, state.requests);
     if (err && err.needsActivation) {
@@ -1249,6 +1248,18 @@ async function sendReceiptMail(req) {
         { retry: false });
       return;
     }
+    const timedOut = err && (err.name === "AbortError" || /abort|timed out/i.test(String(err.message)));
+    if (timedOut) {
+      /* 요청은 전달됐을 수 있으므로 실패로 단정하지 않는다 */
+      req.mailStatus = "pending";
+      save(STORE.requests, state.requests);
+      setSendStatus("warn", "전송 요청을 보냈습니다 · 응답 확인 지연",
+        "FormSubmit 응답이 늦어 전송 결과를 바로 확인하지 못했습니다. 담당자 수신함에 도착했을 수 있으니 중복 발송을 피하려면 몇 분 기다려 주세요. 그 뒤에도 메일이 없을 때만 아래 Gmail 웹 버튼이나 메일 앱 버튼을 쓰시면 됩니다.",
+        { retry: false });
+      return;
+    }
+    req.mailStatus = "error";
+    save(STORE.requests, state.requests);
     setSendStatus("error", "자동 전송이 완료되지 않았습니다",
       "신청은 정상 접수되었지만 자동 전송이 네트워크·메일 서비스 문제로 막혔습니다. 아래 Gmail 웹 버튼이나 메일 앱 버튼으로 보내 주세요.",
       { retry: true });
