@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>QA · 뷰포트 점검 (KAIST Open Innovation)</title>
+<style>
+  html,body{margin:0;background:#151d28;color:#c9d5e3;font:12px/1.5 ui-monospace,monospace}
+  #bar{padding:6px 10px;letter-spacing:.03em}
+  #bar b{color:#7fd6a8}
+  #frame{display:block;border:0;background:#fff}
+</style>
+</head>
+<body>
+<div id="bar">QA VIEWPORT · 폭 <b id="w">—</b>px · 가로 넘침 <b id="ov">측정 중…</b></div>
+<iframe id="frame" title="QA 대상 페이지" src="/index.html"></iframe>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var w = parseInt(p.get('w') || '390', 10);
+  var h = parseInt(p.get('h') || '844', 10);
+  var f = document.getElementById('frame');
+  document.getElementById('w').textContent = w;
+  f.width = w; f.height = h;
+  f.addEventListener('load', function () {
+    setTimeout(function () {
+      try {
+        var doc = f.contentDocument, win = f.contentWindow;
+        var de = doc.documentElement;
+        var cw = de.clientWidth, sw = de.scrollWidth, over = 0, list = [];
+        var els = doc.querySelectorAll('body *');
+        for (var i = 0; i < els.length; i++) {
+          var r = els[i].getBoundingClientRect();
+          if (r.right > cw + 0.5 && r.width > 0) {
+            var node = els[i].parentElement, clipped = false;
+            while (node) {
+              var st = win.getComputedStyle(node);
+              if (st.overflowX === 'hidden' || st.overflowX === 'clip') { clipped = true; break; }
+              node = node.parentElement;
+            }
+            if (!clipped) { over++; list.push(els[i].tagName + '.' + els[i].className); }
+          }
+        }
+        window.__qa = { width: w, clientWidth: cw, scrollWidth: sw,
+          overflowPx: Math.max(0, sw - cw), overflowEls: over, list: list.slice(0, 6) };
+        document.getElementById('ov').textContent =
+          Math.max(0, sw - cw) + 'px · 넘치는 요소 ' + over + '개';
+      } catch (e) {
+        document.getElementById('ov').textContent = 'ERR ' + e.message;
+      }
+    }, 1500);
+  });
+})();
+</script>
+</body>
+</html>
