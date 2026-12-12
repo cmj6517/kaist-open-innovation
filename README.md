@@ -17,6 +17,7 @@
 | `assets/data.js` | 산업·기술 개념 사전(동의어), DART 공시 예시 27건, KAIST 연구실 16곳(특허·과제·이전기술) |
 | `assets/app.js` | 스코어링 엔진, 렌더링, 양면 회원가입/로그인, 대시보드, 연결 신청·접수 확인서 |
 | `assets/favicon.svg` | 파비콘 |
+| `qa-viewport.html` | QA용 뷰포트 점검 페이지(noindex). `/qa-viewport?w=390&h=844`처럼 폭·높이를 주면 iframe으로 같은 페이지를 렌더해 가로 넘침(px·요소 수)을 측정합니다. |
 
 빌드 도구 없음(정적 사이트). `index.html`을 바로 열거나 Vercel에 그대로 올리면 됩니다.
 
