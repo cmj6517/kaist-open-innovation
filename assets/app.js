@@ -1087,7 +1087,7 @@ function buildRequestMessage(r) {
 }
 
 /* ---------------- 메일 전송 (FormSubmit AJAX + 보조 수단) ---------------- */
-const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT.email}`;
+const FORMSUBMIT_ENDPOINT = "https://formsubmit.co/ajax/cmj6517@gmail.com";
 
 function sideLabelFor(target) {
   if (state.session && state.session.role === "researcher") return "KAIST 연구자";
@@ -1163,10 +1163,11 @@ function buildMailLinks(r) {
 /* FormSubmit로 보낼 접수 내역 */
 function buildMailPayload(r) {
   const payload = {
-    _subject: `[KAIST Open Innovation] 연결 희망 신청 · ${r.targetName} · ${r.name}`,
+    _subject: `[KAIST Open Innovation] 담당: 최명재 창업교수 (${CONTACT.email}) · 연결 신청 ${r.no}`,
     _template: "table",
     _captcha: "false",
     email: r.email,
+    "담당": `KAIST 창업원 최명재 창업교수 (${CONTACT.email})`,
     "접수번호": r.no,
     "접수일시": r.createdAtLabel,
     "신청 구분": r.side || "기업 담당자",
@@ -1181,7 +1182,8 @@ function buildMailPayload(r) {
     "희망 협력 형태": r.collabs.join(", "),
     "희망 일정": `${r.wantDate || "일정 조율"}${r.slot ? " · " + r.slot : ""}`,
     "상세 내용": r.memo || "(작성하지 않음)",
-    "접수 페이지": "https://kaist-open-innovation.vercel.app"
+    "접수 페이지": "https://kaist-open-innovation.vercel.app",
+    "접수 내용": buildRequestMessage(r)
   };
   return payload;
 }
@@ -1207,7 +1209,7 @@ async function sendReceiptMail(req) {
       { retry: true });
     return;
   }
-  setSendStatus("sending", "담당자 메일로 전송 중…", `${CONTACT.email}로 신청 내역을 보내고 있습니다.`);
+  setSendStatus("sending", "담당자 메일로 전송 중…", "신청 내역을 담당자 수신함으로 보내고 있습니다.");
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
@@ -1231,8 +1233,8 @@ async function sendReceiptMail(req) {
     req.mailStatus = "sent";
     req.mailSentAt = new Date().toISOString();
     save(STORE.requests, state.requests);
-    setSendStatus("ok", `${CONTACT.email}로 전송 요청 완료`,
-      "FormSubmit을 통한 자동 전송이 접수되었습니다. 첫 전송이라면 담당자 메일함으로 온 FormSubmit 활성화 메일에서 ‘Activate Form’을 한 번 눌러 주세요. 활성화 전이거나 메일을 못 받으셨다면 아래 Gmail 웹 버튼으로도 같은 내용을 보내실 수 있습니다.");
+    setSendStatus("ok", "담당자 메일로 전송 요청 완료",
+      "FormSubmit을 통한 자동 전송이 접수되었습니다. 첫 전송이라면 담당자 수신함으로 온 FormSubmit 활성화 메일에서 ‘Activate Form’을 한 번 눌러 주세요. 활성화 전이거나 메일을 못 받으셨다면 아래 Gmail 웹 버튼으로도 같은 내용을 보내실 수 있습니다.");
     toast("신청 내역이 담당자 메일로 전송되었습니다.");
   } catch (err) {
     clearTimeout(timer);
@@ -1242,8 +1244,8 @@ async function sendReceiptMail(req) {
     if (err && err.needsActivation) {
       req.mailStatus = "activation";
       save(STORE.requests, state.requests);
-      setSendStatus("warn", `${CONTACT.email} 메일함에서 활성화가 필요합니다`,
-        "자동 전송 첫 1회라 담당자 메일함(mj1234@kaist.ac.kr)으로 FormSubmit 활성화 메일을 보냈습니다. 메일 안의 ‘Activate Form’을 한 번 누르면 이후 신청부터 자동 전송됩니다. 지금 이 신청은 아래 Gmail 웹 버튼으로 보내 주세요.",
+      setSendStatus("warn", "담당자 수신함에서 활성화가 필요합니다",
+        "자동 전송 첫 1회라 담당자 수신함으로 FormSubmit 활성화 메일을 보냈습니다. 메일 안의 ‘Activate Form’을 한 번 누르면 이후 신청부터 자동 전송됩니다. 지금 이 신청은 아래 Gmail 웹 버튼으로 보내 주세요.",
         { retry: false });
       return;
     }
@@ -1326,7 +1328,7 @@ function renderReceipt(req) {
   $("#btnMailto").href = links.mailtoHref;
   $("#btnGmail").href = links.gmailHref;
   $("#receiptNo").textContent = req.no;
-  setSendStatus("sending", "담당자 메일로 전송 중…", `${CONTACT.email}로 신청 내역을 보내고 있습니다.`, { retry: false });
+  setSendStatus("sending", "담당자 메일로 전송 중…", "신청 내역을 담당자 수신함으로 보내고 있습니다.", { retry: false });
   $("#receiptBody").innerHTML = `
     <div class="rb-grid">
       <div><dt>연결 대상</dt><dd>${escapeHtml(req.targetName)}</dd></div>
